@@ -1,0 +1,43 @@
+# Entorno de desarrollo local.
+# Uso: docker compose up -d
+# Las credenciales son solo para desarrollo; no usar en producción.
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: inventario-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: inventario
+      MYSQL_USER: inventario
+      MYSQL_PASSWORD: inventario
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Madrid
+    command:
+      - --character-set-server=utf8mb4
+    ports:
+      - "3306:3306"
+    volumes:
+      # Los scripts de database/ se ejecutan en orden alfabético solo la primera vez
+      # (con la base de datos vacía). Tras cambiar el modelo: docker compose down -v
+      - ./database:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # TODO: añadir el servicio de la API cuando exista backend/Dockerfile.
+  # Se levantará con: docker compose --profile completo up -d
+  # app:
+  #   build: ./backend
+  #   profiles: ["completo"]
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy
+
+volumes:
+  mysql-data:
