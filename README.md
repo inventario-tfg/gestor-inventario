@@ -53,22 +53,7 @@ cd gestor-inventario
 docker compose up -d
 ```
 
-MySQL queda disponible en `localhost:3306` con estos datos de conexión (solo para desarrollo):
-
-| Parámetro     | Valor        |
-|---------------|--------------|
-| Base de datos | `inventario` |
-| Usuario       | `inventario` |
-| Contraseña    | `inventario` |
-
-La primera vez que arranca, MySQL ejecuta en orden alfabético los scripts de `database/` (`01-schema.sql`, `02-...`).
-
-> **Importante:** esos scripts solo se ejecutan cuando la base de datos está vacía. Si cambiáis el modelo, hay que borrar el volumen para que se vuelvan a cargar:
->
-> ```bash
-> docker compose down -v
-> docker compose up -d
-> ```
+Consulta la sección [Base de datos en local](#base-de-datos-en-local) para los datos de conexión y más detalles.
 
 ### 3. Arrancar el backend
 
@@ -91,6 +76,50 @@ _Pendiente: cuando exista el proyecto React en `frontend/`._
 cd frontend
 npm install
 npm run dev
+```
+
+## Base de datos en local
+
+### Levantar MySQL
+
+```bash
+docker compose up -d
+```
+
+Cuando el contenedor esté `healthy` (unos 30 segundos la primera vez) la base de datos está lista.
+
+### Datos de conexión (solo desarrollo)
+
+| Parámetro     | Valor        |
+|---------------|--------------|
+| Host          | `localhost`  |
+| Puerto        | `3306`       |
+| Base de datos | `inventario` |
+| Usuario       | `inventario` |
+| Contraseña    | `inventario` |
+
+### Recargar el esquema
+
+Los scripts de `database/` (`01-schema.sql`, `02-datos.sql`) **solo se ejecutan la primera vez**, cuando la base de datos está vacía. Si cambiáis el modelo o los datos de prueba hay que borrar el volumen:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+### Si el puerto 3306 está ocupado
+
+Si ya tenéis un MySQL local en ejecución, el contenedor no podrá arrancar. Cambiad el puerto externo en `docker-compose.yml`:
+
+```yaml
+ports:
+  - "3307:3306"   # puerto externo → puerto interno del contenedor
+```
+
+Y actualizad la conexión en `backend/src/main/resources/application.properties`:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3307/inventario
 ```
 
 ## Flujo de trabajo con Git
