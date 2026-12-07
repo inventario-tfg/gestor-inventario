@@ -6,6 +6,23 @@
 SET NAMES utf8mb4;
 
 -- ----------------------------------------------------------
+-- Script REPETIBLE de Flyway (solo perfil dev).
+-- Se vuelve a ejecutar cada vez que cambia su contenido:
+-- borra los datos de prueba y los vuelve a cargar.
+-- Al añadir tablas que dependan de estas (herramienta, movimiento...),
+-- borrarlas aquí ANTES que item.
+-- ----------------------------------------------------------
+DELETE FROM item;
+DELETE FROM familia;
+DELETE FROM ubicacion;
+
+-- Reiniciar los contadores para que los ids vuelvan a empezar en 1
+-- (los INSERT de abajo usan familia_id y ubicacion_id fijos)
+ALTER TABLE item      AUTO_INCREMENT = 1;
+ALTER TABLE familia   AUTO_INCREMENT = 1;
+ALTER TABLE ubicacion AUTO_INCREMENT = 1;
+
+-- ----------------------------------------------------------
 -- Familias (5)
 -- ----------------------------------------------------------
 INSERT INTO familia (nombre, descripcion) VALUES

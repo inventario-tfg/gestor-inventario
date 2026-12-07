@@ -1,6 +1,7 @@
 -- ==========================================================
--- Gestor de Inventario - Esquema de la base de datos
--- Segunda entrega: familia, ubicacion, item
+-- V1 - Esquema inicial: familia, ubicacion, item
+-- Migración de Flyway: NO modificar una vez aplicada.
+-- Para cambiar el esquema, crear V2__descripcion.sql
 -- ==========================================================
 
 SET NAMES utf8mb4;
