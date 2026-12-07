@@ -57,16 +57,16 @@ Consulta la sección [Base de datos en local](#base-de-datos-en-local) para los 
 
 ### 3. Arrancar el backend
 
-_Pendiente: cuando exista el proyecto Spring Boot en `backend/`._
-
-Desde IntelliJ IDEA, o por terminal:
+Con la base de datos ya levantada (paso 2):
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-La API queda en `http://localhost:8080/api`.
+O desde IntelliJ IDEA: clic derecho en `backend/pom.xml` → **Add as Maven Project** y ejecutar `GestorInventarioApplication`.
+
+La API queda en `http://localhost:8080/api`. Mientras no haya rutas, `http://localhost:8080` responde 404: es lo esperado.
 
 ### 4. Arrancar el frontend
 
