@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -18,10 +19,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Pruebas de las entidades y los repositorios contra el MySQL de Docker.
- * Requiere la base de datos levantada (docker compose up -d) con los datos de prueba.
+ * Requiere la base de datos levantada (docker compose up -d). Con el perfil dev,
+ * Flyway carga los datos de prueba al arrancar.
  * Cada prueba se deshace al terminar (@Transactional).
  */
 @SpringBootTest
+@ActiveProfiles("dev")
 @Transactional
 class ItemRepositoryTest {
 

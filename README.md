@@ -26,7 +26,6 @@ Trabajo de Fin de Grado del ciclo de **Desarrollo de Aplicaciones Multiplataform
 gestor-inventario/
 ├── backend/            API REST con Spring Boot
 ├── frontend/           Aplicación React
-├── database/           Scripts SQL (esquema y datos de prueba)
 ├── docker-compose.yml  MySQL para desarrollo local
 └── README.md
 ```
@@ -98,14 +97,25 @@ Cuando el contenedor esté `healthy` (unos 30 segundos la primera vez) la base d
 | Usuario       | `inventario` |
 | Contraseña    | `inventario` |
 
-### Recargar el esquema
+### Esquema y datos de prueba (Flyway)
 
-Los scripts de `database/` (`01-schema.sql`, `02-datos.sql`) **solo se ejecutan la primera vez**, cuando la base de datos está vacía. Si cambiáis el modelo o los datos de prueba hay que borrar el volumen:
+Docker solo levanta un MySQL vacío. Las tablas las crea la **aplicación al arrancar**, con las migraciones de Flyway que hay en `backend/src/main/resources/db/`:
+
+| Carpeta | Contenido | Cuándo se aplica |
+|---|---|---|
+| `db/migration/` | Esquema (`V1__...`, `V2__...`) | Siempre |
+| `db/dev/` | Datos de prueba (`R__datos_prueba.sql`) | Solo con el perfil `dev`, que es el de por defecto en local |
+
+**Para cambiar el esquema:** crear un script nuevo `V<siguiente número>__descripcion.sql` en `db/migration/`. **Nunca modificar un `V` ya aplicado.** Al arrancar, Flyway aplica solo los scripts nuevos, sin borrar datos.
+
+**Para empezar desde cero** (por ejemplo, si algo se ha quedado en mal estado):
 
 ```bash
 docker compose down -v
 docker compose up -d
 ```
+
+y arrancar el backend.
 
 ### Si el puerto 3306 está ocupado
 

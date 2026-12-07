@@ -18,9 +18,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      # Los scripts de database/ se ejecutan en orden alfabético solo la primera vez
-      # (con la base de datos vacía). Tras cambiar el modelo: docker compose down -v
-      - ./database:/docker-entrypoint-initdb.d:ro
+      # Las tablas y los datos de prueba los crea la aplicación con Flyway al arrancar
       - mysql-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
