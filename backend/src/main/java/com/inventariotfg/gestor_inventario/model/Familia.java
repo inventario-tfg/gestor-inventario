@@ -6,12 +6,20 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * Familia de ítems (Fijaciones, Electricidad...). Sirve para organizar y filtrar el catálogo.
  */
 @Entity
 @Table(name = "familia")
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Familia {
 
     @Id
@@ -24,32 +32,4 @@ public class Familia {
     @Column(length = 255)
     private String descripcion;
 
-    /** Constructor vacío obligatorio para JPA. */
-    public Familia() {
-    }
-
-    public Familia(String nombre, String descripcion) {
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
 }

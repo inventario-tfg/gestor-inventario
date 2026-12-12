@@ -21,13 +21,19 @@ public interface ItemRepository extends JpaRepository<Item, Integer> {
      */
     @EntityGraph(attributePaths = {"familia", "ubicacion"})
     @Query("""
-            select i from Item i
-            where (:nombre is null or lower(i.nombre) like lower(concat('%', :nombre, '%')))
-              and (:familiaId is null or i.familia.id = :familiaId)
-            order by i.nombre
+            SELECT i FROM Item i
+            JOIN FETCH i.familia f
+            LEFT JOIN FETCH i.ubicacion u
+            WHERE (:nombre IS NULL OR LOWER(i.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')))
+              AND (:familiaId IS NULL OR i.familia.id = :familiaId)
+            ORDER BY i.nombre ASC
             """)
-    List<Item> buscar(@Param("nombre") String nombre, @Param("familiaId") Integer familiaId);
+    List<Item> findByFilter(@Param("nombre") String nombre, @Param("familiaId") Integer familiaId);
 
     /** Indica si una familia tiene ítems. Se usará para impedir borrarla (error 409). */
     boolean existsByFamiliaId(Integer familiaId);
+
+
+
+
 }
