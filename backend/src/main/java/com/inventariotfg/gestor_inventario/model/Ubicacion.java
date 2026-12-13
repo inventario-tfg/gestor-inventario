@@ -6,6 +6,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * Lugar físico donde se guarda un ítem (Almacén A - Estante 1, Furgoneta 1...).
@@ -13,6 +17,10 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "ubicacion")
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Ubicacion {
 
     @Id
@@ -25,32 +33,4 @@ public class Ubicacion {
     @Column(length = 255)
     private String descripcion;
 
-    /** Constructor vacío obligatorio para JPA. */
-    public Ubicacion() {
-    }
-
-    public Ubicacion(String nombre, String descripcion) {
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
 }

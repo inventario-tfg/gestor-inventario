@@ -42,16 +42,18 @@ class ItemRepositoryTest {
 
     @Test
     void guardaYRecuperaUnItemConSuFamiliaYUbicacion() {
-        Familia familia = familiaRepository.save(new Familia("Familia de prueba", null));
-        Ubicacion ubicacion = ubicacionRepository.save(new Ubicacion("Ubicación de prueba", null));
+        Familia familia = familiaRepository.save(Familia.builder().nombre("Familia de prueba").descripcion(null).build());
+        Ubicacion ubicacion = ubicacionRepository.save(Ubicacion.builder().nombre("Ubicación de prueba").descripcion(null).build());
 
-        Item item = new Item();
-        item.setNombre("Bridas de nailon");
-        item.setTipo(TipoItem.CONSUMIBLE);
-        item.setFamilia(familia);
-        item.setUbicacion(ubicacion);
-        item.setStock(100);
-        item.setStockMinimo(20);
+        Item item = Item.builder()
+            .nombre("Bridas de nailon")
+            .tipo(TipoItem.CONSUMIBLE)
+            .familia(familia)
+            .ubicacion(ubicacion)
+            .stock(100)
+            .stockMinimo(20)
+            .build();
+
         Integer id = itemRepository.save(item).getId();
 
         // Forzar que se escriba en MySQL y vaciar la caché, para leer de verdad de la base de datos
@@ -70,10 +72,12 @@ class ItemRepositoryTest {
     void guardaUnaHerramientaSinStockNiUbicacion() {
         Familia familia = familiaRepository.findByNombreIgnoreCase("Herramientas manuales").orElseThrow();
 
-        Item herramienta = new Item();
-        herramienta.setNombre("Martillo de carpintero");
-        herramienta.setTipo(TipoItem.HERRAMIENTA);
-        herramienta.setFamilia(familia);
+        Item herramienta = Item.builder()
+            .nombre("Martillo de carpintero")
+            .tipo(TipoItem.HERRAMIENTA)
+            .familia(familia)
+            .build();
+
         Integer id = itemRepository.saveAndFlush(herramienta).getId();
         entityManager.clear();
 
@@ -85,7 +89,7 @@ class ItemRepositoryTest {
 
     @Test
     void buscaPorNombreSinDistinguirMayusculas() {
-        List<Item> resultado = itemRepository.buscar("TORNILLOS", null);
+        List<Item> resultado = itemRepository.findByFilter("TORNILLOS", null);
 
         assertThat(resultado).extracting(Item::getNombre).contains("Tornillos M6");
     }
@@ -94,7 +98,7 @@ class ItemRepositoryTest {
     void buscaPorFamilia() {
         Familia fijaciones = familiaRepository.findByNombreIgnoreCase("Fijaciones").orElseThrow();
 
-        List<Item> resultado = itemRepository.buscar(null, fijaciones.getId());
+        List<Item> resultado = itemRepository.findByFilter(null, fijaciones.getId());
 
         assertThat(resultado).isNotEmpty();
         assertThat(resultado).allSatisfy(i ->
@@ -103,13 +107,13 @@ class ItemRepositoryTest {
 
     @Test
     void sinFiltrosDevuelveTodosLosItems() {
-        assertThat(itemRepository.buscar(null, null)).hasSize((int) itemRepository.count());
+        assertThat(itemRepository.findByFilter(null, null)).hasSize((int) itemRepository.count());
     }
 
     @Test
     void sabeSiUnaFamiliaTieneItems() {
         Familia fijaciones = familiaRepository.findByNombreIgnoreCase("Fijaciones").orElseThrow();
-        Familia vacia = familiaRepository.save(new Familia("Familia vacía", null));
+        Familia vacia = familiaRepository.save(Familia.builder().nombre("Familia vacía").descripcion(null).build());
 
         assertThat(itemRepository.existsByFamiliaId(fijaciones.getId())).isTrue();
         assertThat(itemRepository.existsByFamiliaId(vacia.getId())).isFalse();
@@ -119,10 +123,12 @@ class ItemRepositoryTest {
     void laBaseDeDatosRechazaUnConsumibleSinStock() {
         Familia familia = familiaRepository.findByNombreIgnoreCase("Fijaciones").orElseThrow();
 
-        Item item = new Item();
-        item.setNombre("Consumible sin stock");
-        item.setTipo(TipoItem.CONSUMIBLE);
-        item.setFamilia(familia);
+        Item item = Item.builder()
+            .nombre("Consumible sin stock")
+            .tipo(TipoItem.CONSUMIBLE)
+            .familia(familia)
+            .build();
+
         // stock sin asignar (null): viola la restricción chk_stock_tipo
 
         assertThatThrownBy(() -> itemRepository.saveAndFlush(item))

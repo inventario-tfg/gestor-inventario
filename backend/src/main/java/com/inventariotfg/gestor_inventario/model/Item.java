@@ -11,12 +11,20 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * Ítem del catálogo: un consumible (con stock) o una herramienta (sin stock propio).
  */
 @Entity
 @Table(name = "item")
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Item {
 
     @Id
@@ -44,72 +52,28 @@ public class Item {
     private Ubicacion ubicacion;
 
     /** Cantidad disponible. Obligatorio en consumibles; null en herramientas. */
+    @Column
     private Integer stock;
 
+    @Builder.Default
     @Column(name = "stock_minimo", nullable = false)
     private Integer stockMinimo = 0;
 
-    /** Constructor vacío obligatorio para JPA. */
-    public Item() {
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
+    public void actualizar(
+        String nombre,
+        String descripcion,
+        TipoItem tipo,
+        Familia familia,
+        Ubicacion ubicacion,
+        Integer stock,
+        Integer stockMinimo
+    ) {
         this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
-    }
-
-    public TipoItem getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(TipoItem tipo) {
         this.tipo = tipo;
-    }
-
-    public Familia getFamilia() {
-        return familia;
-    }
-
-    public void setFamilia(Familia familia) {
         this.familia = familia;
-    }
-
-    public Ubicacion getUbicacion() {
-        return ubicacion;
-    }
-
-    public void setUbicacion(Ubicacion ubicacion) {
         this.ubicacion = ubicacion;
-    }
-
-    public Integer getStock() {
-        return stock;
-    }
-
-    public void setStock(Integer stock) {
         this.stock = stock;
-    }
-
-    public Integer getStockMinimo() {
-        return stockMinimo;
-    }
-
-    public void setStockMinimo(Integer stockMinimo) {
-        this.stockMinimo = stockMinimo;
+        this.stockMinimo = (stockMinimo != null) ? stockMinimo : 0;
     }
 }
